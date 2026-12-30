@@ -44,6 +44,7 @@ resource "gotify_application" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("gotify_application.test", "name", "Changed"),
 					resource.TestCheckResourceAttr("gotify_application.test", "description", "Changed description"),
+					resource.TestCheckResourceAttrSet("gotify_application.test", "token"),
 				),
 			},
 		},
