@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -56,8 +57,11 @@ func (r *ClientResource) Schema(ctx context.Context, req resource.SchemaRequest,
 				Description: "Name for the client. Will show up in the clients list UI.",
 			},
 			"token": schema.StringAttribute{
-				Computed:    true,
-				Sensitive:   true,
+				Computed:  true,
+				Sensitive: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 				Description: "The Token to both identify the reading client AND authenticate it against the server.",
 			},
 		},
@@ -166,7 +170,6 @@ func (r *ClientResource) Update(ctx context.Context, req resource.UpdateRequest,
 	}
 
 	data.Name = types.StringValue(updated_client.Payload.Name)
-	data.Token = types.StringValue(updated_client.Payload.Token)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

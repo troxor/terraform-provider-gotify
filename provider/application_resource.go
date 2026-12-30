@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -61,8 +62,11 @@ func (r *ApplicationResource) Schema(ctx context.Context, req resource.SchemaReq
 				Description: "Description of the application sending messages. Will show up in the Apps list.",
 			},
 			"token": schema.StringAttribute{
-				Computed:    true,
-				Sensitive:   true,
+				Computed:  true,
+				Sensitive: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 				Description: "The Token to both identify the sending application AND authenticate it against the server.",
 			},
 		},
@@ -185,7 +189,6 @@ func (r *ApplicationResource) Update(ctx context.Context, req resource.UpdateReq
 	// Update model with updated information
 	data.Name = types.StringValue(app.Payload.Name)
 	data.Description = types.StringValue(app.Payload.Description)
-	data.Token = types.StringValue(app.Payload.Token)
 
 	// Write new data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
