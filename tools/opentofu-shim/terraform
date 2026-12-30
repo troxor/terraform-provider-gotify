@@ -1,0 +1,18 @@
+#!/bin/sh
+# tfplugindocs looks for Terraform, installs the provider under
+# registry.terraform.io, and expects that hostname in schema JSON.
+# OpenTofu uses registry.opentofu.org, so adapt those two details.
+if [ -d plugins/registry.terraform.io ] && [ ! -d plugins/registry.opentofu.org ]; then
+	cp -a plugins/registry.terraform.io plugins/registry.opentofu.org
+fi
+
+if [ "$1" = providers ] && [ "$2" = schema ]; then
+	out=$(mktemp)
+	tofu "$@" >"$out"
+	status=$?
+	sed 's#registry.opentofu.org/#registry.terraform.io/#g' "$out"
+	rm -f "$out"
+	exit $status
+fi
+
+exec tofu "$@"

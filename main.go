@@ -14,8 +14,8 @@ import (
 
 // Run "go generate" to format example terraform files and generate the docs for the registry/website
 
-//go:generate terraform fmt -recursive ./examples/
-//go:generate go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --tf-version 1.9.3
+//go:generate tofu fmt -recursive ./examples/
+//go:generate sh -c "PATH=\"$(pwd)/tools/opentofu-shim:$PATH\" go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate"
 
 var (
 	// these will be set by the goreleaser configuration
